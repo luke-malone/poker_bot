@@ -1,10 +1,60 @@
-# Poker bot hackathon
+# Poker Bot – Manchester AI Society Hackathon (Nov 2026)
+
+My entry to the [Manchester AI Society](https://github.com/Manchester-AI-Society/poker_bot) poker bot
+hackathon. Every team wrote a bot that plays **no-limit Texas Hold'em**, and the organisers' engine
+played the bots against each other.
+
+The organisers provided the game engine, arena and tests. **My work is the bot itself, in
+[`model.py`](model.py)** (~940 lines of Python).
+
+## How my bot plays
+
+**1. Estimating how strong my hand is (Monte Carlo simulation)**
+On each decision the bot deals out hundreds of random possible endings to the hand (random opponent
+cards + remaining community cards) and counts how often it would win. That gives an *equity* –
+roughly "I win this hand X% of the time". The number of simulations is limited so it always answers
+within the time limit.
+
+**2. Learning how each opponent plays (opponent profiling)**
+The bot keeps simple stats on every opponent across hands, like a real player taking notes:
+- how often they play a hand at all, and how often they raise before the flop
+- how often they fold when someone bets after the flop
+- whether they keep going all-in
+
+Small samples are smoothed towards a sensible default, so a couple of weird hands don't throw it off.
+
+**3. Using those stats**
+- Against opponents who rarely play, their likely hands are weighted towards strong ones, which makes my equity estimate more realistic
+- Against opponents who fold a lot, it bluffs and continuation-bets more
+- Against players who go all-in constantly, it calls lighter
+
+**4. Making a decision**
+It compares its equity with the price of calling (pot odds) and then folds, calls or raises by a
+pot-sized amount. Before the flop it uses a quicker hand-strength shortcut instead of the full simulation.
+
+## What I learned
+
+- Monte Carlo simulation for decision making under uncertainty
+- Balancing accuracy against a strict time limit per move
+- Keeping a model "pickle-safe" (only plain data) so it can be saved and submitted
+
+## Running it
+
+```sh
+python -m venv .venv
+.venv\Scripts\pip install -r requirements-dev.txt     # Mac/Linux: .venv/bin/pip
+.venv\Scripts\python -m pytest
+```
+
+---
+
+<details>
+<summary><strong>Original hackathon instructions (from the organisers)</strong></summary>
+
 
 Write a bot that plays no-limit Texas hold'em. Your bot is a `Model` in
 `model.py`. It is pickled and submitted, and the organisers' engine plays it
 against other teams' bots.
-
-**Join the participants' WhatsApp group** for announcements and questions: https://tr.ee/5W_MS_DJK9
 
 ## 1. Fork and set up
 
@@ -256,3 +306,5 @@ Unpickling runs the team's code. Vetting keeps out the obvious attacks and
 shows you the code, but it is not a sandbox: for real isolation run the
 workers under `--launcher` (for example `bwrap` on Linux, or a container or
 VM), on a machine you can spare.
+
+</details>
